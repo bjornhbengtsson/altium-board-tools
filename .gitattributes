@@ -1,0 +1,12 @@
+# Text files are stored with LF. Altium script files are stored byte for byte (CRLF): Altium wrote them that way
+# and git must not touch them, on any platform.
+* text=auto
+*.pas    -text
+*.dfm    -text
+*.PrjScr -text
+*.bat    text eol=crlf
+# Altium binary documents and the board dump (latin-1 text written by Altium)
+*.SchDoc binary
+*.PcbDoc binary
+*.IntLib binary
+examples/squid_debugger/data/pcb_dump.txt -text

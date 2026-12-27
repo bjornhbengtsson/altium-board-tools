@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pkl
+.pytest_cache/
+.venv/
+venv/
+
+# Node (only the page builder uses it)
+node_modules/
+package-lock.json
+
+# local config and everything the tools write
+/boardtools.toml
+route_session/
+out/
+boarddata/probe_*.txt
+make_dda8.log
+probe_*.txt
+examples/squid_debugger/pages/s_light.png
+examples/squid_debugger/pages/s_dark.png
+examples/squid_debugger/pages/diag_check.png
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

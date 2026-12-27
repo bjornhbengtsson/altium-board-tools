@@ -1,0 +1,12 @@
+[Design]
+Version=1.0
+HierarchyMode=0
+
+[Document1]
+DocumentPath=copilot_hud.pas
+
+[Document2]
+DocumentPath=board_setup.pas
+
+[Document3]
+DocumentPath=copilot_spike.pas
