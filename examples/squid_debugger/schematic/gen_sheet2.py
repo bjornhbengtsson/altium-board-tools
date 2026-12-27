@@ -1,8 +1,13 @@
 """Build Squid Debugger V1 sheets 2-6 (power path) from V1_PLAN section 3.
-Usage: python tools/gen_sheet2.py hardware/DebugBoardMuxes.SchDoc hardware/DebugBoardPowerControl.SchDoc hardware/DebugBoard3V3Mux.SchDoc hardware/DebugBoard5VMux.SchDoc hardware/DebugBoardLimiters.SchDoc
+Usage: python gen_sheet2.py [Muxes.SchDoc PowerControl.SchDoc [3V3Mux.SchDoc [5VMux.SchDoc [Limiters.SchDoc]]]]
+Without arguments the five sheets are written into project_dir of boardtools.toml (boardconfig.py) as
+DebugBoardMuxes / DebugBoardPowerControl / DebugBoard3V3Mux / DebugBoard5VMux / DebugBoardLimiters .SchDoc.
 Templates: parts placed on DebugBoardMuxes.SchDoc + generic R / 100 nF from DebugBoard.SchDoc."""
 import sys, os
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
+SHEET_FILES = ('DebugBoardMuxes.SchDoc', 'DebugBoardPowerControl.SchDoc', 'DebugBoard3V3Mux.SchDoc', 'DebugBoard5VMux.SchDoc', 'DebugBoardLimiters.SchDoc')
 from schgen import *
 
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
@@ -19,7 +24,7 @@ FM1 = {'2': '12'}   # sheet-1 font 2 (underlined Times) -> sheet-2 font 12
 def efuse_template():
     """TPS259621DDAR symbol. There is no library part for it yet, so the symbol is built from the placed MIC2544
     (U4, same 8-pin box): pins renamed and renumbered, the MIC2544's supplier data and footprints removed, and the
-    footprint set to SOIC127P600X170-9N (tools/altium: MakeDDA8 creates that footprint in the project library)."""
+    footprint set to SOIC127P600X170-9N (examples/squid_debugger/altium/place_v1.pas: MakeDDA8 creates that footprint in the project library)."""
     fsS, SS = load(os.path.join(TPL, 'sheet1_source.SchDoc'))
     ci = by_des(SS, 'U4'); sub = sorted(subtree(SS, ci))
     pin = {'7': ('IN', '4'), '1': ('EN/UVLO', '3'), '2': ('OVCSEL', '8'), '5': ('dVdt', '2'),
@@ -390,6 +395,9 @@ def build_sheet(bset, path):
     print(path.split('/')[-1], 'parts', len(log), 'bottom', round(best[1]))
     return log
 
+if len(sys.argv) == 1:
+    try: sys.argv += [str(boardconfig.load().need('project_dir') / f) for f in SHEET_FILES]
+    except boardconfig.ConfigError as e: sys.exit('gen_sheet2: %s' % e)
 build_sheet([0, 1, 4, 5], sys.argv[1])             # sheet 2: Power Inputs, AUX + reference, 5V RF + 12V switches
 build_sheet([6, 7], sys.argv[2])                   # sheet 3: Power Control
 if len(sys.argv) > 3: build_sheet([2], sys.argv[3])  # sheet 4: 3V3 Power Mux

@@ -16,9 +16,9 @@ For each pad:
     zones' forbidden nets (none for GND) and to the board edge. The power via is tried first, then the default via.
   - a pad with no free position is reported, not forced.
 
-    python tools/route/gndvias.py                 plan all, write proposals in batches of 25
-    python tools/route/gndvias.py --only U6,C9    only these parts
-    python tools/route/gndvias.py --dry           plan and report, write nothing
+    python router_copilot/gndvias.py                 plan all, write proposals in batches of 25
+    python router_copilot/gndvias.py --only U6,C9    only these parts
+    python router_copilot/gndvias.py --dry           plan and report, write nothing
 """
 from __future__ import annotations
 

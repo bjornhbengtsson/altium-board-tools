@@ -1,7 +1,7 @@
-"""Writes tools/altium/copilot_hud.dfm: the Router copilot HUD layout (Altium dark style).
+"""Writes router_copilot/altium/copilot_hud.dfm: the Router copilot HUD layout (Altium dark style).
 
 The layout lives here as data so it can be changed and regenerated instead of hand-editing the .dfm:
-    python tools/altium/hud_dfm.py
+    python router_copilot/altium/hud_dfm.py
 Sections are TPanels with Align = alTop, stacked in this order; only their heights change at run time
 (the Parts tab opens / closes by changing secParts.Height, Collapse shrinks the form to secTop).
 Buttons are flat TPanels (OnClick + FlatDown / FlatUp for the pressed look); Tag = 1 marks a primary button.
@@ -166,7 +166,7 @@ form = obj("CopilotHudForm", "TCopilotHudForm",
            [top, prop, sel, parts, board, foot, hidden_edit, timer])
 
 if __name__ == "__main__":
-    OUT.write_text("\n".join(form) + "\n", encoding="ascii", newline="\n")
+    OUT.write_text("\n".join(form) + "\n", encoding="ascii", newline="\r\n")   # CRLF, as Altium saves it (.gitattributes: -text)
     print(f"wrote {OUT.name}: client {W} x {closed_h} (parts closed), parts open +{PARTS_OPEN - PARTS_CLOSED}")
     print(f"pas constants: PartsClosed = {PARTS_CLOSED}; PartsOpen = {PARTS_OPEN}; "
           f"BtnColor = {BTN}; PrimaryColor = {PRIMARY}; PressColor = {rgb(48, 48, 48)}; "

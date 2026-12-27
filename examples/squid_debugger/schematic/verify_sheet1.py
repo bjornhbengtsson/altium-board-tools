@@ -1,16 +1,19 @@
-"""Check the generated sheet 1 against its source (tools/templates/sheet1_source.SchDoc).
+"""Check the generated sheet 1 against its source (templates/sheet1_source.SchDoc).
 
 Every multi-pin node of the source must exist in the output with exactly the same pins, and keep its name
 (nodes listed in gen_sheet1.RENAME get their new name). Named single-pin nets (ports to other sheets) must keep
 their name on that pin. Pins that were unconnected must still be unconnected.
-Usage: python tools/verify_sheet1.py [generated.SchDoc]   (default hardware/DebugBoard.SchDoc)
+Usage: python verify_sheet1.py [generated.SchDoc]   (default <project_dir>/DebugBoard.SchDoc, boardtools.toml)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
 from schnet import extract
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'templates', 'sheet1_source.SchDoc')
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'hardware', 'DebugBoard.SchDoc')
+try: OUT = sys.argv[1] if len(sys.argv) > 1 else str(boardconfig.load().need('project_dir') / 'DebugBoard.SchDoc')
+except boardconfig.ConfigError as e: sys.exit('verify_sheet1: %s' % e)
 RENAME = {'R2.1': 'PICO_SWCLK', 'R4.1': 'PICO_SWDIO', 'R8.1': 'PICO_MCU_RESET', 'R9.1': 'PICO_SWO',
           'R11.1': 'PICO_UART_TX', 'R12.1': 'PICO_UART_RX'}
 

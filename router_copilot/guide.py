@@ -6,7 +6,7 @@ For a selected part the HUD shows, next to the datasheet links:
   - special roles in plain words: decoupling capacitor, differential pair, crystal, switch node, sense line,
     with the recommendation the research settled on and the section of design/ROUTING_RESEARCH.md it comes from.
 
-Everything is derived from files already in the repository: the schematic sheets (hardware/*.SchDoc), the pad
+Everything is derived from files of the board project: the schematic sheets (project_dir/*.SchDoc), the pad
 list of the board, and design/routing_constraints.yaml. Nothing here is typed in per part.
 """
 from __future__ import annotations
@@ -14,11 +14,16 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import boardconfig  # noqa: E402  (also puts altium_io on sys.path, for schnet)
 
-SHEETS = [(1, "DebugBoard"), (2, "DebugBoardMuxes"), (3, "DebugBoardPowerControl"), (4, "DebugBoard3V3Mux"),
-          (5, "DebugBoard5VMux"), (6, "DebugBoardLimiters")]
+CFG = boardconfig.load()
+
+
+def sheets() -> list[tuple[int, str]]:
+    """(sheet number, sheet name) in sheet order: `sheets` of boardtools.toml, else every SchDoc of the project."""
+    return list(enumerate(CFG.sheets(), 1))
+
 
 # What the research recommends per kind of net: (label shown in the HUD, recommendation, source section).
 # Wording follows design/ROUTING_RESEARCH.md; the widths themselves come from routing_constraints.yaml.
@@ -41,15 +46,15 @@ DECOUPLING = ("DECOUPLING CAPACITOR", "tight to the supply pin it serves, smalle
 _sheet_cache: dict = {"stamp": None, "index": {}}
 
 
-def sheet_index(hardware: Path = ROOT / "hardware") -> dict[str, tuple[int, str]]:
+def sheet_index(hardware: Path = CFG.path("project_dir")) -> dict[str, tuple[int, str]]:
     """designator -> (sheet number, sheet name), read from the schematic files. Cached until a sheet changes."""
-    files = [(n, name, hardware / f"{name}.SchDoc") for n, name in SHEETS]
+    files = [(n, name, hardware / f"{name}.SchDoc") for n, name in sheets()]
     stamp = tuple((str(p), p.stat().st_mtime if p.exists() else 0) for _, _, p in files)
     if _sheet_cache["stamp"] == stamp:
         return _sheet_cache["index"]
     index: dict[str, tuple[int, str]] = {}
     try:
-        import schnet                                    # tools/schnet.py: reads Altium's binary SchDoc records
+        import schnet                                    # altium_io/schnet.py: reads Altium's binary SchDoc records
         for n, name, path in files:
             if not path.exists():
                 continue
@@ -66,11 +71,11 @@ def sheet_index(hardware: Path = ROOT / "hardware") -> dict[str, tuple[int, str]
     return index
 
 
-def sheet_picture(sheet: tuple[int, str] | None, screenshots: Path = ROOT / "screenshots") -> str:
-    """Windows path of the sheet's picture (screenshots/V1_sheetN_Name.png), '' when there is none."""
+def sheet_picture(sheet: tuple[int, str] | None, screenshots: Path = CFG.path("screenshots_dir")) -> str:
+    """Windows path of the sheet's picture (screenshots_dir / sheet_picture pattern), '' when there is none."""
     if not sheet:
         return ""
-    path = screenshots / f"V1_sheet{sheet[0]}_{sheet[1]}.png"
+    path = screenshots / CFG.text("sheet_picture").format(n=sheet[0], name=sheet[1])
     return str(path) if path.exists() else ""
 
 

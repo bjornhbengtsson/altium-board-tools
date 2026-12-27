@@ -15,8 +15,8 @@ ready-to-draw segments in Altium's internal units (integers, 10000 per mil, abso
     id=P-001
     seg=x1|y1|x2|y2|width
 
-    python tools/route/proposal.py demo [NET]   write a test proposal (straight dogleg, ignores obstacles)
-    python tools/route/proposal.py clear        delete all proposals
+    python router_copilot/proposal.py demo [NET]   write a test proposal (straight dogleg, ignores obstacles)
+    python router_copilot/proposal.py clear        delete all proposals
 """
 from __future__ import annotations
 

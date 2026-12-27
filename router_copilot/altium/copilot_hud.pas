@@ -5,8 +5,8 @@
   2. Show ghost / Clear ghost: the ONLY other board objects it creates or deletes are its own "ghost" tracks
   on the mechanical layer named ROUTE_PROPOSAL (no net), and only when Show ghost / Clear ghost is pressed: see the ghost preview section.
   Everything else is read-only. It reads the selection, reads route_session\state.hud and
-  parts.hud (written by tools/route/copilot.py) and appends commands to route_session\commands.jsonl.
-  Start the orchestrator first:  python tools/route/copilot.py --watch
+  parts.hud (written by router_copilot/copilot.py) and appends commands to route_session\commands.jsonl.
+  Start the orchestrator first:  python router_copilot/copilot.py --watch
   Run: File > Run Script > RouterCopilot.PrjScr > RunCopilotHud.
 
   RULE (found in the Step 0 spike, Altium 26.11.1): a global identifier this Altium does not know ("Undeclared
@@ -16,8 +16,12 @@
   StringReplace sets, arrays, CreateOleObject or ShellExecute. Test any new call in copilot_spike.pas first.
   Own code; github.com/pegacha/AltiumProgressHUD was read for ideas only (it has no license). }
 
-Const HudFallbackRoot = 'C:\Users\Public\Documents\Altium\Squid-Debugger\Squid-Debugger\';
-      { Colours as plain numbers (blue*65536 + green*256 + red); layout from tools/altium/hud_dfm.py (Dec 1 restyle). }
+{ ======== EDIT THESE FOR YOUR PROJECT (plus BrX0 / BrY0 a few lines down) ========
+  The HUD works in the folder ABOVE the PcbDoc's folder when that folder holds boardtools.toml (..\boardtools.toml
+  seen from the PcbDoc): there it expects route_session\ and start_copilot.bat. Only when boardtools.toml is not
+  there does it use HudFallbackRoot (with the trailing \). }
+Const HudFallbackRoot = 'C:\path\to\your-board-repo\';
+      { Colours as plain numbers (blue*65536 + green*256 + red); layout from router_copilot/altium/hud_dfm.py (Dec 1 restyle). }
       BtnColor = 4473924;      { flat button, RGB 68,68,68 }
       PrimaryColor = 12480000; { Altium blue, RGB 0,110,190: Accept, Start copilot, active mode }
       PressColor = 3158064;    { button while pressed: darker, RGB 48,48,48 (Bjorn, Dec 1) }
@@ -29,7 +33,7 @@ Const HudFallbackRoot = 'C:\Users\Public\Documents\Altium\Squid-Debugger\Squid-D
       BarWidth = 444;
       PartsClosed = 24;        { secParts heights: header only / header + rows + notes }
       PartsOpen = 290;
-      BrX0 = 11558.4886;    { board origin in mils: the same frame as DumpV1 / pcb_dump.txt and the zone rectangles }
+      BrX0 = 11558.4886;    { EDIT FOR YOUR BOARD: board origin in mils: the same frame as DumpV1 / pcb_dump.txt and the zone rectangles }
       BrY0 = 3895.504;
       GhostLayerName = 'ROUTE_PROPOSAL';   { name of the mechanical layer the ghost is drawn on (compared in upper case) }
       DumpEvery = 10;       { auto dump period in timer ticks (seconds) }
@@ -63,7 +67,7 @@ Function HudRepoRoot(Board : IPCB_Board) : String;
 Begin
   Result := '';
   If Board <> Nil Then Result := HudParentDir(ExtractFilePath(Board.FileName));
-  If Not FileExists(Result + 'CLAUDE.md') Then Result := HudFallbackRoot;
+  If Not FileExists(Result + 'boardtools.toml') Then Result := HudFallbackRoot;
 End;
 
 Function LoadText(F : String) : String;   { whole file, '' when missing or busy }
@@ -151,7 +155,7 @@ Begin
     L.SaveToFile(F);
     LocalMsg('sent: ' + Body);
   Except
-    LocalMsg('could not write commands.jsonl (start tools/route/copilot.py once to create route_session)');
+    LocalMsg('could not write commands.jsonl (start router_copilot/copilot.py once to create route_session)');
   End;
   L.Free;
 End;
@@ -376,7 +380,7 @@ Begin
   PartsCaption;
   If (D1 <> '') And (D2 = '') Then lblNotes.Caption := GNote1   { one part selected: show its routing guidance at once }
   Else lblNotes.Caption := '';
-  If (D1 <> '') And (Parts = '') Then lblMore.Caption := 'parts.hud not found - run: python tools/route/copilot.py';
+  If (D1 <> '') And (Parts = '') Then lblMore.Caption := 'parts.hud not found - run: python router_copilot/copilot.py';
 End;
 
 Function HudSelFast(Board : IPCB_Board) : String;
@@ -424,7 +428,7 @@ End;
 
 { ---------------------------------------------------------------- bridge dump (READ-ONLY; ROUTING_HITL.md build step 2)
   Writes route_session\board_dump.json: components, pads, copper (tracks, arcs, vias, fills/regions/polygons by box)
-  and Altium's ratsnest lines (= unrouted connections). tools/route/bridge.py documents the format and reads it.
+  and Altium's ratsnest lines (= unrouted connections). router_copilot/bridge.py documents the format and reads it.
   It creates, moves and deletes nothing on the board.
   Already run in this Altium by place_v1.pas: eTrackObject eArcObject eViaObject eFillObject eRegionObject ePolyObject
   eTopLayer eBottomLayer eMidLayer1 eMidLayer2, InComponent, Width, x1, Size, HoleSize, BoundingRectangle,
@@ -602,7 +606,7 @@ Begin
 End;
 
 { WithPads = False leaves components and pads out (two empty lists): they change only when placement changes, and
-  tools/route/copilot.py then uses the pads of the last full dump (route_session\pads_cache.json). }
+  router_copilot/copilot.py then uses the pads of the last full dump (route_session\pads_cache.json). }
 Function BridgeDump(Board : IPCB_Board; WithPads : Boolean) : String;   { returns a one-line summary; '' when the file could not be written }
 Var S, P : TStringList; Err, Kind : String; T0 : Double; Ms, MsPads : Integer;
 Begin
@@ -663,13 +667,13 @@ Begin
   Board := PCBServer.GetCurrentPCBBoard;
   If Board = Nil Then Begin If Loud Then LocalMsg('no PCB document active: nothing dumped'); Exit; End;
   R := BridgeDump(Board, Loud Or (GDumpSeq = 0) Or ((GDumpSeq + 1) Mod FullEvery = 0));   { button, first dump and every FullEvery-th: with pads }
-  If R = '' Then LocalMsg('could not write board_dump.json (start tools/route/copilot.py once to create route_session)')
+  If R = '' Then LocalMsg('could not write board_dump.json (start router_copilot/copilot.py once to create route_session)')
   Else If Loud Or (Pos('SKIPPED', R) > 0) Then LocalMsg(R);
 End;
 
 { ---------------------------------------------------------------- ghost preview (ROUTING_HITL.md build step 3)
   THE ONLY PART OF THIS FILE THAT WRITES TO THE BOARD. Show ghost draws the current proposal (route_session\preview.hud,
-  written by tools/route/copilot.py) as plain tracks on the ROUTE_PROPOSAL mechanical layer: no net, no copper, no electrical effect.
+  written by router_copilot/copilot.py) as plain tracks on the ROUTE_PROPOSAL mechanical layer: no net, no copper, no electrical effect.
   The layer is the copilot's own, so Clear ghost removes every free track on it (preview_drawn.txt is only a record)
   and nothing else, so anything else on that layer is safe. Each draw / clear is one undo step (Ctrl+Z).
   The board tab shows as modified afterwards: clear the ghost before saving the board.
@@ -838,7 +842,7 @@ End;
 
 { ---------------------------------------------------------------- accept: proposal -> real copper (ROUTING_HITL.md build step 4)
   THE ONLY PART OF THIS FILE THAT CREATES COPPER. It runs only from the Accept buttons and creates exactly the tracks and
-  vias listed in route_session\apply.hud, which tools/route/copilot.py writes ONLY for a pending proposal (not blocked:
+  vias listed in route_session\apply.hud, which router_copilot/copilot.py writes ONLY for a pending proposal (not blocked:
   no LOCKED net, width / zone / clearance checks passed). It deletes and moves nothing that was on the board before.
   If anything fails half-way, every object created so far is removed again, so an Accept is all or nothing.
   The accepted copper is one undo step, and the last one: one Ctrl+Z removes it.
@@ -1114,7 +1118,7 @@ Function OrchestratorDown : Boolean;
 Begin
   Result := GStale >= 5;
   If Result Then LocalMsg('copilot.py is not running (no heartbeat for ' + IntToStr(GStale) +
-    ' s): start  python tools/route/copilot.py --watch  and try again. Card and ghost are OLD.');
+    ' s): start  python router_copilot/copilot.py --watch  and try again. Card and ghost are OLD.');
 End;
 
 Function ProposalNotReady : Boolean;
@@ -1185,7 +1189,7 @@ Begin
     End;
   End;
   GBuf := '';
-  If N = 0 Then Begin LocalMsg('select a part or a pad first (or: python tools/route/flow.py ' + Kind + ' CLASS)'); Exit; End;
+  If N = 0 Then Begin LocalMsg('select a part or a pad first (or: python router_copilot/flow.py ' + Kind + ' CLASS)'); Exit; End;
   AppendCommand('"cmd":"' + Kind + '","parts":[' + Parts + ']');
   LocalMsg(Kind + ' the nets of ' + IntToStr(N) + ' part(s)...');
 End;
@@ -1199,7 +1203,8 @@ Begin
   Else Begin GAutoPropose := 1; btnAutoProp.Caption := 'Auto: on'; LocalMsg('auto propose on: selecting a part or pad proposes it'); End;
 End;
 
-{ Start copilot: opens a console window that runs tools\route\start_copilot.bat (python tools\route\copilot.py --watch).
+{ Start copilot: opens a console window that runs start_copilot.bat from the board folder (GRoot): a copy of
+  router_copilot\start_copilot.bat, which runs python router_copilot\copilot.py --watch.
   RunApplication is proven here (it opens the datasheets); this is the first time it starts cmd.exe. Does nothing
   while a heartbeat is already coming in, so it never starts a second copy. }
 Procedure TCopilotHudForm.btnStartClick(Sender : TObject);
@@ -1209,7 +1214,7 @@ Begin
     LocalMsg('copilot.py is already running (heartbeat ' + GLastBeat + ')');
     Exit;
   End;
-  Bat := GRoot + 'tools\route\start_copilot.bat';
+  Bat := GRoot + 'start_copilot.bat';
   If Not FileExists(Bat) Then Begin LocalMsg('not found: ' + Bat); Exit; End;
   RunApplication('cmd.exe /k "' + Bat + '"');
   GStale := 0;   { give it a few seconds before the "not running" warning comes back }
@@ -1503,11 +1508,11 @@ Procedure RunBridgeDump;   { one dump without the HUD: File > Run Script > RunBr
 Var Board : IPCB_Board; R : String;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   GRoot := HudRepoRoot(Board);
   GDumpSeq := 0;
   R := BridgeDump(Board, True);
-  If R = '' Then ShowMessage('Could not write route_session\board_dump.json. Run tools/route/copilot.py once to create the folder.')
+  If R = '' Then ShowMessage('Could not write route_session\board_dump.json. Run router_copilot/copilot.py once to create the folder.')
   Else ShowMessage('Bridge ' + R);
 End;
 
@@ -1515,7 +1520,7 @@ Procedure RunGhostClear;   { remove the copilot's ghost tracks without the HUD: 
 Var Board : IPCB_Board; N : Integer;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   GRoot := HudRepoRoot(Board);
   GGhostLayer := FindGhostLayer;
   N := GhostClear(Board);

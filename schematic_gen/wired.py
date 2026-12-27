@@ -5,7 +5,8 @@ power ports, GND symbols, ports and net labels. Used by gen_sheet2.py for blocks
 Coordinates are in 10-mil units (Altium's integer coordinate unit), relative to the block origin.
 """
 import os, sys
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'altium_io'))
 from schgen import *
 
 U = FRAC

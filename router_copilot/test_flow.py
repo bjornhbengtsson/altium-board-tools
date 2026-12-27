@@ -1,4 +1,4 @@
-"""Build step 5: lock / release, Manual / Assist / Auto, pause (tools/route/flow.py + copilot.py)."""
+"""Build step 5: lock / release, Manual / Assist / Auto, pause (router_copilot/flow.py + copilot.py)."""
 import json
 import sys
 from pathlib import Path

@@ -3,11 +3,12 @@ within 1.3 mm / 50 mil of every via that changes Top <-> Bottom, so the return c
 
 For every non-GND via with no GND via within 50 mil: the nearest free spot for a 0.6 / 0.3 mm GND via, 0.16 mm clear
 of other nets' copper and pads on both layers, not in any pad, holes 12 mil apart. One stitch can serve several vias.
-Run: python tools/route/specs/stage9d_stitch.py [--dry]"""
+Run: python router_copilot/specs/stage9d_stitch.py [--dry]"""
 import math
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plan import Plan
 

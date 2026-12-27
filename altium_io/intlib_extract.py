@@ -1,5 +1,5 @@
 """Extract the zlib-compressed source SchLib/PcbLib streams from an Altium IntLib.
-Usage: python tools/intlib_extract.py <file.IntLib> <outdir>"""
+Usage: python altium_io/intlib_extract.py <file.IntLib> <outdir>"""
 import sys, os, zlib
 sys.path.insert(0, os.path.dirname(__file__))
 from cfb import read_cfb

@@ -1,4 +1,4 @@
-"""Unit tests for tools/route/proposal.py and the proposal path in copilot.py (no Altium needed)."""
+"""Unit tests for router_copilot/proposal.py and the proposal path in copilot.py (no Altium needed)."""
 import json
 import math
 import sys

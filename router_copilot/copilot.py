@@ -1,6 +1,7 @@
 """Router copilot orchestrator - READ-ONLY stub (design/ROUTING_HITL.md, build steps 1 and 7).
 
-Reads   tools/altium/pcb_dump.txt, design/routing_constraints.yaml, reference/parts.yaml
+Reads   the board dump, routing constraints and parts list named in boardtools.toml (pcb_dump, constraints, parts)
+All route_session/ paths below are `session_dir` of boardtools.toml (see boardconfig.py).
 Writes  route_session/state.json   full session state (atomic: .tmp, then rename)
         route_session/state.hud    the same state as flat key=value lines for the Altium HUD
         route_session/parts.hud    designator|part|use|datasheet|layout_url|layout_label|notes
@@ -14,8 +15,8 @@ Writes  route_session/owners.json, copper_snapshot.json  (nets locked because th
 The two .hud files exist because DelphiScript has no JSON or YAML parser. They are derived views;
 state.json stays the source of truth.
 
-    python tools/route/copilot.py            write once and exit
-    python tools/route/copilot.py --watch    rewrite every second (heartbeat), pick up commands
+    python router_copilot/copilot.py            write once and exit
+    python router_copilot/copilot.py --watch    rewrite every second (heartbeat), pick up commands
 
 It routes nothing and never touches the board file.
 """
@@ -32,18 +33,20 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import boardconfig  # noqa: E402  (repository root: where the board project is; also puts altium_io on sys.path)
 import bridge  # noqa: E402
 import guide  # noqa: E402
 import flow as flow_mod  # noqa: E402
 import propose as propose_mod  # noqa: E402
 import proposal  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-DUMP = ROOT / "tools" / "altium" / "pcb_dump.txt"
-CONSTRAINTS = ROOT / "design" / "routing_constraints.yaml"
-PARTS = ROOT / "reference" / "parts.yaml"
-SESSION = ROOT / "route_session"
+CFG = boardconfig.load()                 # boardtools.toml / BOARDTOOLS_* (see boardconfig.py)
+DUMP = CFG.path("pcb_dump")
+CONSTRAINTS = CFG.path("constraints")
+PARTS = CFG.path("parts")
+SESSION = CFG.path("session_dir")
 
 OWNER_STATES = ("LOCKED", "PROPOSED", "RELEASED", "UNASSIGNED")
 MODES = ("manual", "assist", "auto")
@@ -192,8 +195,8 @@ def build_checks(board: dict, constraints: dict, parts_yaml: dict, progress: dic
             add("BR-ERRORS", "warn", f"bridge dump skipped: {info['errors'].strip()}")
         if info["unrouted"] is None:
             add("BR-CONN", "warn", "bridge dump has no ratsnest count: routed cannot be computed")
-        if info["board"] and info["board"].lower() != "debugboard.pcbdoc":
-            add("BR-BOARD", "warn", f"bridge dump is from {info['board']}, not DebugBoard.PcbDoc")
+        if info["board"] and info["board"].lower() != CFG.board_name().lower() + ".pcbdoc":
+            add("BR-BOARD", "warn", f"bridge dump is from {info['board']}, not {CFG.board_name()}.PcbDoc")
 
     missing = sorted(listed_nets(constraints) - set(board["pads"]))
     add("CS-NETS", "warn" if missing else "ok",
@@ -664,6 +667,9 @@ def track_hand_edits(dump: dict, owner_records: dict[str, dict], session: Path,
 
 # ---------------------------------------------------------------- main
 def load_inputs(dump: Path = DUMP, constraints: Path = CONSTRAINTS, parts: Path = PARTS):
+    for key, path in (("pcb_dump", dump), ("constraints", constraints), ("parts", parts)):
+        if not Path(path).exists():
+            raise boardconfig.ConfigError(f"{path} not found: {CFG.hint(key)}")
     return (parse_dump(dump),
             yaml.safe_load(constraints.read_text(encoding="utf-8")) or {},
             yaml.safe_load(parts.read_text(encoding="utf-8")) or {})
@@ -757,4 +763,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except boardconfig.ConfigError as exc:
+        sys.exit(f"copilot: {exc}")

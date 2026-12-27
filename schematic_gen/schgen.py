@@ -4,7 +4,8 @@ as templates. Output style: every pin gets a short wire stub ending in a net lab
 Library-free: reads/writes the CFB container and the |KEY=VALUE| record stream directly.
 """
 import struct, random, string, re, os, sys
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'altium_io'))
 from cfb import read_cfb, records
 
 FRAC = 100000  # Altium coordinate fraction units per 10-mil unit

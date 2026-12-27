@@ -1,7 +1,7 @@
-"""List tracks of the board for removal by tools/altium/board_setup.pas RunRemoveTracks (unattended routing run).
+"""List tracks of the board for removal by router_copilot/altium/board_setup.pas RunRemoveTracks (unattended routing run).
 
-    python tools/route/remove.py NET X1 Y1 X2 Y2 [LAYER] [--write] [--add]
-    python tools/route/remove.py --nets NET,NET,... [--write]        (all free tracks and vias of whole nets)
+    python router_copilot/remove.py NET X1 Y1 X2 Y2 [LAYER] [--write] [--add]
+    python router_copilot/remove.py --nets NET,NET,... [--write]        (all free tracks and vias of whole nets)
 
 Lists every free track of NET that lies completely inside the rectangle (mils, board frame), optionally on one
 layer (top / bottom). With --write the lines go to route_session/remove_tracks.txt (--add appends), in the text

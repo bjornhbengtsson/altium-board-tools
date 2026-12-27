@@ -2,8 +2,8 @@
 
 Propose: the HUD sends {"cmd":"propose","parts":["R6","U6"]}. The nets of those parts are looked up in the board's
 pads, and the routes Freerouting already produced for them are written as proposals:
-  - auto-routed classes come from route_session/fr/out.ses      (python tools/route/ses.py run)
-  - hand-routed classes come from route_session/fr/suggest.ses  (python tools/route/ses.py suggest); the card marks
+  - auto-routed classes come from route_session/fr/out.ses      (python router_copilot/ses.py run)
+  - hand-routed classes come from route_session/fr/suggest.ses  (python router_copilot/ses.py suggest); the card marks
     them "suggestion only" through their net class, as before
   - GND is skipped (planes; ground vias come from gndvias.py), and so is a net with fewer than two pads
   - a net that is not in the result file, or a missing result file, is named in the message. Nothing is invented.
@@ -164,7 +164,7 @@ def propose(parts: list[str], session: Path, board: dict, constraints: dict, net
         nets, notes = [], []
         for net in pad_nets:
             if net == "GND":
-                notes.append("GND: ground pads join the planes through a via - python tools/route/gndvias.py")
+                notes.append("GND: ground pads join the planes through a via - python router_copilot/gndvias.py")
             elif net and net not in nets:
                 nets.append(net)
         parts = ["pad " + "/".join(pad_nets[:3])]
@@ -218,8 +218,9 @@ def start_route(session: Path, command: list[str] | None = None) -> str:
     if _route["proc"] is not None and _route["proc"].poll() is None:
         return f"already routing ({time.time() - _route['t0']:.0f} s so far)"
     if command is None:
-        if not (session / "DebugBoard.dsn").exists():
-            return "route: no DebugBoard.dsn - in Altium use File > Export > Specctra Design"
+        dsn = guide.CFG.path("dsn").name               # the config (boardtools.toml) is loaded once, in guide
+        if not (session / dsn).exists():
+            return f"route: no {dsn} - in Altium use File > Export > Specctra Design"
         command = [sys.executable, str(Path(__file__).resolve().parent / "ses.py"), "run"]
     (session / "fr").mkdir(parents=True, exist_ok=True)
     log = open(session / "fr" / "route_button.log", "w", encoding="utf-8")

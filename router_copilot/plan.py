@@ -1,6 +1,6 @@
 """Run an ordered list of legs through pathfind.Router and turn the result into a checked proposal.
 
-Used by the stage scripts in tools/route/specs/ (unattended routing run, Dec 18 2026). A stage script calls:
+Used by the stage scripts in router_copilot/specs/ (unattended routing run, Dec 18 2026). A stage script calls:
 
     p = Plan("P-301", "bench power")
     p.vias([...])                          # preset vias (obstacles and join targets)

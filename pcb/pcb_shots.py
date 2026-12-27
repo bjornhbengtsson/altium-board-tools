@@ -1,12 +1,12 @@
 """Take the repo's PCB pictures from the running Altium window, the same way every time.
 
-    python tools/pcb_shots.py            all six pictures -> screenshots/
-    python tools/pcb_shots.py flat       only the two straight-down 3D views
-    python tools/pcb_shots.py tilt       only the two tilted 3D views
-    python tools/pcb_shots.py 2d         only the two 2D views
-    python tools/pcb_shots.py grab NAME  no keys sent: just crop what is on screen now -> screenshots/NAME.jpg
+    python pcb/pcb_shots.py              all six pictures -> screenshots_dir of boardtools.toml
+    python pcb/pcb_shots.py flat       only the two straight-down 3D views
+    python pcb/pcb_shots.py tilt       only the two tilted 3D views
+    python pcb/pcb_shots.py 2d         only the two 2D views
+    python pcb/pcb_shots.py grab NAME  no keys sent: just crop what is on screen now -> screenshots/NAME.jpg
 
-Before running: Altium open and maximised with DebugBoard.PcbDoc as the active tab. Another window may float over
+Before running: Altium open and maximised with the board (.PcbDoc) as the active tab. Another window may float over
 Altium (the picture is read from Altium's own window), but keep it off the middle of the PCB view, where the mouse works.
 Do not touch the mouse or keyboard while it runs (about 40 s; it stops by itself if another window becomes active): it drives Altium with its own shortcut keys
 (3 / 2 = 3D / 2D, 0 = straight down, V F = fit board, V B = flip board) and tilts the 3D view
@@ -21,7 +21,9 @@ import numpy as np
 from ctypes import wintypes
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'screenshots')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import boardconfig
+OUT = str(boardconfig.load().path('screenshots_dir'))
 # Shift + right-drag steps in screen pixels (per 1920-wide screen), from a straight-down view. About 6.8 pixels turn the
 # board 1 degree about the screen's horizontal (vertical drag) or vertical (horizontal drag) axis. To turn the board
 # in its own plane: stand it on edge (90 degrees), turn it, lean it back down. Result: turned ~58 degrees, seen ~57 degrees off vertical.
@@ -151,7 +153,7 @@ def fit(h, centre=None, notches=2):
 def main(what):
     h = altium(); front(h); os.makedirs(OUT, exist_ok=True)
     if what == 'grab': grab(h, sys.argv[2] + '.jpg', '3d'); return
-    if what == 'try':                                                  # calibration: python tools/pcb_shots.py try dx,dy dx,dy ...
+    if what == 'try':                                                  # calibration: python pcb/pcb_shots.py try dx,dy dx,dy ...
         x0, y0, x1, y1 = rect(h); s = (x1 - x0) / 1920.0
         key('3', 2.5); key('0', 2.0); c = fit(h); c = grab(h, '_try0.jpg', '3d')
         for d in sys.argv[2:]:

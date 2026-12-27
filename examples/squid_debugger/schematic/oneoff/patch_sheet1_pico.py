@@ -1,7 +1,9 @@
 """Add stub wires + yellow ports on the Pico's spare pins in DebugBoard.SchDoc (sheet 1).
-Usage: python tools/patch_sheet1_pico.py <in.SchDoc> <out.SchDoc>"""
+Usage: python oneoff/patch_sheet1_pico.py <in.SchDoc> <out.SchDoc>"""
 import sys, os
-sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+import boardconfig  # noqa: F401  (repository root; puts schematic_gen and altium_io on sys.path)
 from schgen import *
 PINS = {'GP14': 'PICO_ST_3V3', 'GP15': 'PICO_ST_5V', 'GP16': 'EN_3V3', 'GP17': 'EN_5V', 'GP18': 'EN_5VRF',
         'GP19': 'EN_12V', 'GP26_A0': 'ADC_3V3', 'GP27_A1': 'ADC_5V', 'GP28_A2': 'ADC_12V'}

@@ -1,5 +1,5 @@
 """Stage 6 of design/ROUTING_RUN_PLAN.md: sense and limit-setting nets (class ANALOG_SENSE), 0.25 mm, each <= 8 mm.
-Run: python tools/route/specs/stage6_sense.py [--dry] [--out DIR]
+Run: python router_copilot/specs/stage6_sense.py [--dry] [--out DIR]
 
 Routed BEFORE the power stages (first run, Dec 18: power first closed in pins 9..12 and 3..6 of the TPS2121s).
 Every net is routed pin first, then the nearest pad not yet joined. Nets within the class limit go into proposal
@@ -10,7 +10,8 @@ import json
 import math
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bridge
 import common

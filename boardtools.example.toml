@@ -1,0 +1,32 @@
+# Copy this file to the ROOT OF YOUR BOARD REPOSITORY as boardtools.toml and edit it.
+# The tools look for boardtools.toml in the current directory and every folder above it, so run them from
+# anywhere inside your board repository. BOARDTOOLS_CONFIG=<file> names another file; BOARDTOOLS_<KEY>=<value>
+# overrides one key (e.g. BOARDTOOLS_PCBDOC). `python <tools>/boardconfig.py` prints what is in effect.
+#
+# Relative paths are taken from the folder of this file (pcbdoc, drc_report, smart_pdf: from project_dir).
+# Write Windows paths with forward slashes or in 'single quotes'.
+# The values below are those of the Squid Debugger V1 repository (https://github.com/bjornhbengtsson/squid-debugger).
+# Every key is optional; the default is given in the comment.
+
+project_dir     = "hardware"                      # folder of the Altium project. Default "hardware"
+pcbdoc          = "DebugBoard.PcbDoc"             # default: the only *.PcbDoc in project_dir
+sheets          = ["DebugBoard", "DebugBoardMuxes", "DebugBoardPowerControl",
+                   "DebugBoard3V3Mux", "DebugBoard5VMux", "DebugBoardLimiters"]   # sheet order. Default: every *.SchDoc, sorted
+# drc_report    = "Project Outputs/Design Rule Check - DebugBoard.drc"            # default: exactly this pattern
+smart_pdf       = "Debugging Board V1.pdf"        # Altium Smart PDF read by pcb/sch_images.py. No default
+
+board_data_dir  = "boarddata"                     # pcb_dump.txt (DumpV1), des_pins.json, probe logs. Default "boarddata"
+# pcb_dump      = "boarddata/pcb_dump.txt"        # default: board_data_dir/pcb_dump.txt
+constraints     = "design/routing_constraints.yaml"   # default "routing_constraints.yaml"
+parts           = "reference/parts.yaml"              # default "parts.yaml"
+
+session_dir     = "route_session"                 # router copilot session. The Altium HUD only looks in route_session
+                                                  # beside this file: leave the default when you use the HUD
+# dsn           = "route_session/DebugBoard.dsn"  # Specctra export. Default: session_dir/<board>.dsn
+freerouting     = "../route_tools/freerouting-cli-2.6.0"   # folder with freerouting-cli(.exe); not part of this repo.
+                                                  # Default: newest ../route_tools/freerouting-cli-*; env FREEROUTING_CLI wins
+
+design_dir      = "design"                        # generated drawings, pages, BOM csv. Default "design"
+screenshots_dir = "screenshots"                   # pictures. Default "screenshots"
+docs_img_dir    = "docs/img"                      # doc diagrams. Default "docs/img"
+sheet_picture   = "V1_sheet{n}_{name}.png"        # schematic picture name in screenshots_dir. Default "sheet{n}_{name}.png"

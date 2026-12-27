@@ -1,10 +1,11 @@
 """Stage 7c (Dec 18, third run): the last five GND pads, each shut in on both layers. One 0.45 / 0.20 mm via each
 (the fab minimum in routing_constraints.yaml), placed by hand in the only free spot. C2-2 (top) and R28-2 (bottom)
 share one via; R22-2 (top) shares its via with R21-2 (bottom).
-Run: python tools/route/specs/stage7c_gnd_tiny.py [--dry]"""
+Run: python router_copilot/specs/stage7c_gnd_tiny.py [--dry]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

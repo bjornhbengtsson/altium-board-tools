@@ -1,7 +1,9 @@
 """Sheet 1: delete C2/C3/C5/C6 + their power ports + 'Supply Decoupling' heading; merge that cell into the buck box.
-Usage: python tools/sheet1_remove_decoupling.py <in.SchDoc> <out.SchDoc>"""
+Usage: python oneoff/sheet1_remove_decoupling.py <in.SchDoc> <out.SchDoc>"""
 import sys, os
-sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+import boardconfig  # noqa: F401  (repository root; puts schematic_gen and altium_io on sys.path)
 from sheet1_groups import *
 fs, recs = load(sys.argv[1]); U = FRAC
 first = next(i for i, r in enumerate(recs) if r.get('RECORD') == '1')

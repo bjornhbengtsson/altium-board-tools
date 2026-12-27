@@ -1,5 +1,5 @@
 """List symbol pins and footprint names in Altium SchLib / IntLib files (read-only).
-Usage: python tools/libpins.py <file.SchLib|file.IntLib> ...
+Usage: python altium_io/libpins.py <file.SchLib|file.IntLib> ...
 """
 import sys, os, struct, zlib, tempfile
 sys.path.insert(0, os.path.dirname(__file__))

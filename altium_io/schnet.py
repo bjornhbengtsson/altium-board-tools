@@ -1,4 +1,4 @@
-"""Usage: python tools/schnet.py <file.SchDoc>...  Geometric netlist extraction from Altium binary SchDoc (approximate, single sheet + global labels)."""
+"""Usage: python altium_io/schnet.py <file.SchDoc>...  Geometric netlist extraction from Altium binary SchDoc (approximate, single sheet + global labels)."""
 import sys, collections
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from cfb import read_cfb, records

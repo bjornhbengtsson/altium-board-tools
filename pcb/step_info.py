@@ -4,7 +4,7 @@ Uses only the points that are model vertices (VERTEX_POINT), so stray reference 
   vertices(path)            -> list of (x, y, z)
   turned(pts, rot_x, rot_z) -> the points after Altium's model rotation (about X, then about Z)
   box(pts)                  -> [(min, max)] per axis
-Usage: python tools/step_info.py file.stp [...]     prints the box and, per axis, where the lead feet are
+Usage: python pcb/step_info.py file.stp [...]     prints the box and, per axis, where the lead feet are
 """
 import re, sys, os
 def vertices(path):

@@ -3,11 +3,14 @@
 No vendor model is in the repo, so this draws the package from its datasheet dimensions as plain boxes: body
 4.9 x 3.9 x 1.65 mm, eight gull-wing leads on 1.27 mm pitch (6.0 mm tip to tip), thermal pad 2.4 x 3.1 mm and a
 pin-1 dot. Z is up, the board surface is z = 0, pins run along Y with pin 1 at -X / +Y, matching the footprint
-SOIC127P600X170-9N. Run:   python tools/make_efuse_step.py
+SOIC127P600X170-9N. Run:   python make_efuse_step.py [out.step]
+(default: <project_dir>/Libraries/SquidDebugger_V1/3D/TPS259621DDAR_simplified.step, project_dir from boardtools.toml)
 """
-import os
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hardware', 'Libraries', 'SquidDebugger_V1', '3D',
-                   'TPS259621DDAR_simplified.step')
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
+OUT = sys.argv[1] if len(sys.argv) > 1 else str(boardconfig.load().need('project_dir') / 'Libraries' / 'SquidDebugger_V1' / '3D' /
+                                                'TPS259621DDAR_simplified.step')
 BLACK, METAL, WHITE = (0.12, 0.12, 0.12), (0.80, 0.80, 0.82), (0.92, 0.92, 0.92)
 
 boxes = [((-1.95, -2.45, 0.05), (1.95, 2.45, 1.70), BLACK),          # body

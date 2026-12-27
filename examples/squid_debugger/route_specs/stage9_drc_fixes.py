@@ -5,10 +5,11 @@ closer than 10 mil, five TPS2121 in-pad vias with nothing on the bottom, one dan
 0.45 / 0.20 mm vias of stage 7c (7.87 mil hole < the 8 mil rule, 4.9 mil ring < 5 mil).
 Put back here: the four small vias as 18.02 / 8.00 mil (0.458 / 0.203 mm), the joints of the removed twins, the U16
 thermal pad link and a longer NetC21_2 entry into L1-1.
-Run: python tools/route/specs/stage9_drc_fixes.py [--dry]"""
+Run: python router_copilot/specs/stage9_drc_fixes.py [--dry]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

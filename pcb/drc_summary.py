@@ -1,10 +1,13 @@
-"""Summarise Altium's DRC text report (hardware/Project Outputs/Design Rule Check - DebugBoard.drc).
+"""Summarise Altium's DRC text report (<project_dir>/Project Outputs/Design Rule Check - <board>.drc).
 
 Prints the violation count per rule, then every violation that is not an un-routed net.
-Usage: python tools/drc_summary.py
+Usage: python pcb/drc_summary.py [report.drc]     (default: `drc_report` from boardtools.toml)
 """
-import os, re
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hardware', 'Project Outputs', 'Design Rule Check - DebugBoard.drc')
+import os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import boardconfig
+try: p = sys.argv[1] if len(sys.argv) > 1 else boardconfig.load().need('drc_report')
+except boardconfig.ConfigError as e: sys.exit('drc_summary: %s' % e)
 rule, rows, detail = None, [], {}
 for line in open(p, encoding='latin-1'):
     line = line.strip()

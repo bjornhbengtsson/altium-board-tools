@@ -1,9 +1,10 @@
 """Stage 9b (Dec 18, third run): Altium did not count tracks that end inside the L1 pads (3 x 7.5 mm) as connected.
 Two short tracks to the exact pad centres.
-Run: python tools/route/specs/stage9b_l1_entry.py [--dry]"""
+Run: python router_copilot/specs/stage9b_l1_entry.py [--dry]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plan import Plan
 

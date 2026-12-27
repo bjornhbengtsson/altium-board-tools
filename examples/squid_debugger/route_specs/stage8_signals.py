@@ -1,6 +1,6 @@
 """Stage 8 of design/ROUTING_RUN_PLAN.md: the remaining signal nets (classes with route_mode auto: POWER_LOGIC,
 MONITOR, DEBUG, SIGNAL), round the copper already on the board.
-Run: python tools/route/specs/stage8_signals.py [--dry] [--out DIR] [--id P-801] [--only NET,NET]
+Run: python router_copilot/specs/stage8_signals.py [--dry] [--out DIR] [--id P-801] [--only NET,NET]
 
 Uses the run's own path finder instead of a new Specctra export + Freerouting (plan stage 8): the export needs
 dialogs that computer use cannot see reliably, and Freerouting knows neither the keep-outs of this run nor the
@@ -10,7 +10,8 @@ import math
 import os
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bridge
 import common

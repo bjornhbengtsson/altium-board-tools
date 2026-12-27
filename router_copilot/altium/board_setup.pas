@@ -5,7 +5,10 @@
   eRule_ConfinementConstraint. NEW here: eRule_MaxMinWidth, O.Name, O.Scope1Expression, O.Enabled,
   MinWidth / MaxWidth / FavoredWidth [layer]. An undeclared identifier stops the script: Run > Stop. }
 
-Const SetupRoot = 'C:\Users\Public\Documents\Altium\Squid-Debugger\Squid-Debugger\';
+{ ======== EDIT THIS FOR YOUR PROJECT ========
+  The folder that holds boardtools.toml and route_session\ (the folder the HUD shows as "repo:"), with the trailing \.
+  The rule names, widths and text moves further down are those of the Squid Debugger board: read a procedure before running it. }
+Const SetupRoot = 'C:\path\to\your-board-repo\';
 
 Function SetupMil(C : Integer) : String;   { internal units -> mil with 2 decimals, no float formatting calls }
 Var N : Integer; F : String;
@@ -19,7 +22,7 @@ Procedure RunRulesProbe;   { READ-ONLY: every width rule with its scope and widt
 Var Board : IPCB_Board; It : IPCB_BoardIterator; O : IPCB_Rule; S : TStringList; N, W : Integer;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   S := TStringList.Create;
   It := Board.BoardIterator_Create;
   It.AddFilter_ObjectSet(MkSet(eRuleObject)); It.AddFilter_LayerSet(AllLayers); It.AddFilter_Method(eProcessAll);
@@ -58,7 +61,7 @@ Procedure RunWidthRule;
 Var Board : IPCB_Board; It : IPCB_BoardIterator; O : IPCB_Rule; N : Integer;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   It := Board.BoardIterator_Create;
   It.AddFilter_ObjectSet(MkSet(eRuleObject)); It.AddFilter_LayerSet(AllLayers); It.AddFilter_Method(eProcessAll);
   N := 0;
@@ -90,7 +93,7 @@ Var Board : IPCB_Board; It : IPCB_BoardIterator; G : IPCB_GroupIterator; C : IPC
     CL, VL, FL : TInterfaceList; I : Integer; Owners : String;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   CL := TInterfaceList.Create; VL := TInterfaceList.Create; FL := TInterfaceList.Create; Owners := '';
   It := Board.BoardIterator_Create;
   It.AddFilter_ObjectSet(MkSet(eComponentObject)); It.AddFilter_LayerSet(AllLayers); It.AddFilter_Method(eProcessAll);
@@ -128,7 +131,7 @@ Procedure RunRulesProbeAll;
 Var Board : IPCB_Board; It : IPCB_BoardIterator; O : IPCB_Rule; S : TStringList; N : Integer; L, E : String;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   S := TStringList.Create;
   It := Board.BoardIterator_Create;
   It.AddFilter_ObjectSet(MkSet(eRuleObject)); It.AddFilter_LayerSet(AllLayers); It.AddFilter_Method(eProcessAll);
@@ -174,7 +177,7 @@ Procedure RunStage0Rules;
 Var Board : IPCB_Board; It : IPCB_BoardIterator; O : IPCB_Rule; NC, NM, NV, NW : Integer;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   It := Board.BoardIterator_Create;
   It.AddFilter_ObjectSet(MkSet(eRuleObject)); It.AddFilter_LayerSet(AllLayers); It.AddFilter_Method(eProcessAll);
   NC := 0; NM := 0; NV := 0; NW := 0;
@@ -220,7 +223,7 @@ Begin
 End;
 
 { ---- Remove listed tracks (Dec 18, routing run stage 6): the stage 3 output trunks closed in pins 9..12 of the
-  TPS2121s. Reads route_session\remove_tracks.txt, written by tools/route/remove.py: one line per track,
+  TPS2121s. Reads route_session\remove_tracks.txt, written by router_copilot/remove.py: one line per track,
   |layer|x1|y1|x2|y2|  with the numbers exactly as the bridge dump prints them (mils, board frame of copilot_hud.pas).
   Removes every FREE track (not in a footprint) whose own line is in the file; nothing else. One undo step. Does not
   save. Calls already run in this Altium: track iterator + O.x1.. + Layer2String (copilot_hud.pas BTracks),
@@ -239,7 +242,7 @@ Var Board : IPCB_Board; It : IPCB_BoardIterator; O : IPCB_Track; Vi : IPCB_Via; 
     I, NVia : Integer; Txt, F : String;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   F := SetupRoot + 'route_session\remove_tracks.txt';
   If Not FileExists(F) Then Begin ShowMessage('RunRemoveTracks: no route_session\remove_tracks.txt'); Exit; End;
   L := TStringList.Create;
@@ -313,7 +316,7 @@ Procedure RunMovePartsDec18;
 Var Board : IPCB_Board; C : IPCB_Component;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   PCBServer.PreProcess;
   MovePart(Board, 'Y1', 1558.5, 1653.5, 0);       { was 180: pad 1 (CAN_OSC_2) now towards C7, pad 3 (CAN_OSC_1) towards C8 }
   { L1 (WE-PD2SR_7850) has its reference point 50000 mil from its pads: it cannot be turned (the origin would go
@@ -333,7 +336,7 @@ Begin
 End;
 
 { Dec 18 (changelog 69): designators that landed on pads when U13 / C18 / C21 were moved. Each text is moved so the
-  middle of its box is at X, Y (mils, board frame). One undo step. Afterwards: DumpV1 -> python tools/pcb_place.py pin. }
+  middle of its box is at X, Y (mils, board frame). One undo step. Afterwards: DumpV1 -> python pcb_place.py pin. }
 Procedure MoveDes(Board : IPCB_Board; Des : String; TX, TY, Rot : Double);
 Var C : IPCB_Component; T : IPCB_Text; Rc : TCoordRect;
 Begin
@@ -351,7 +354,7 @@ Procedure RunMoveTextDec18;
 Var Board : IPCB_Board;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   PCBServer.PreProcess;
   MoveDes(Board, 'U13', 759.5, 4215, 270);   { above its right corner, between C18 and the Pico (between its own pad rows it was 0.0495 mm from the pads: pcb_check wants 0.05) }
   MoveDes(Board, 'C22', 417, 4113.5, 0);     { below the part, was above it }
@@ -367,7 +370,7 @@ Procedure RunTentVias;
 Var Board : IPCB_Board; It : IPCB_BoardIterator; V : IPCB_Via; N : Integer; PC : TPadCache;
 Begin
   Board := PCBServer.GetCurrentPCBBoard;
-  If Board = Nil Then Begin ShowMessage('Open DebugBoard.PcbDoc first'); Exit; End;
+  If Board = Nil Then Begin ShowMessage('Open the board (PcbDoc) first'); Exit; End;
   N := 0;
   PCBServer.PreProcess;
   It := Board.BoardIterator_Create;

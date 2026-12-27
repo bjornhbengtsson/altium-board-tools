@@ -1,4 +1,4 @@
-"""Unit tests for tools/route/bridge.py and the hand-edit path in copilot.py (no Altium needed)."""
+"""Unit tests for router_copilot/bridge.py and the hand-edit path in copilot.py (no Altium needed)."""
 import datetime as dt
 import json
 import sys

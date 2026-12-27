@@ -1,0 +1,7 @@
+# Python 3.11 or newer (boardconfig.py uses tomllib).
+# altium_io/ and schematic_gen/ need nothing outside the standard library.
+PyYAML          # router_copilot: routing_constraints.yaml, parts.yaml
+numpy           # router_copilot/pathfind.py, pcb/pcb_shots.py, pcb/sch_images.py
+Pillow          # router_copilot/render.py, pcb/pcb_shots.py
+PyMuPDF         # pcb/sch_images.py; optional PNG export in the example's pcb_place.py / pcb_options.py
+pytest          # tests only

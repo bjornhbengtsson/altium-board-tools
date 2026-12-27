@@ -2,11 +2,12 @@
 proposal, checked like every other plan (width, zone, 0.15 mm clearance, connectivity).
 
 Before: Altium File > Export > Specctra Design (existing copper goes out as "type protect"), move the .dsn to
-route_session/, then `python tools/route/ses.py run`.
-Run: python tools/route/specs/stage8_freerouting.py [--dry] [--id P-811] [--skip NET,NET] [--only NET,NET]"""
+route_session/, then `python router_copilot/ses.py run`.
+Run: python router_copilot/specs/stage8_freerouting.py [--dry] [--id P-811] [--skip NET,NET] [--only NET,NET]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 import ses
 from plan import Plan
 

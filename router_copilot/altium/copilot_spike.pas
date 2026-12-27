@@ -4,7 +4,9 @@
   Run: File > Run Script > RouterCopilot.PrjScr > RunCopilotSpike.
   Own code; github.com/pegacha/AltiumProgressHUD was read for ideas only (it has no license). }
 
-Const FallbackRoot = 'C:\Users\Public\Documents\Altium\Squid-Debugger\Squid-Debugger\';
+{ ======== EDIT THIS FOR YOUR PROJECT ========
+  Used only when ..\boardtools.toml (seen from the PcbDoc) does not exist: the folder holding route_session\, with the trailing \. }
+Const FallbackRoot = 'C:\path\to\your-board-repo\';
 
 Var GTicks   : Integer;
     GRoot    : String;
@@ -20,11 +22,11 @@ Begin
   Result := Copy(P, 1, I);
 End;
 
-Function RepoRoot(Board : IPCB_Board) : String;   { ...\hardware\DebugBoard.PcbDoc -> repo folder, with trailing \ }
+Function RepoRoot(Board : IPCB_Board) : String;   { ...\<project>\<board>.PcbDoc -> folder above the project folder, with trailing \ }
 Begin
   Result := '';
   If Board <> Nil Then Result := ParentDir(ExtractFilePath(Board.FileName));
-  If Not FileExists(Result + 'CLAUDE.md') Then Result := FallbackRoot;
+  If Not FileExists(Result + 'boardtools.toml') Then Result := FallbackRoot;
 End;
 
 Procedure SpikeLog(Msg : String);
@@ -69,7 +71,7 @@ Function ReadState : String;
 Var L : TStringList; F, T : String;
 Begin
   F := GRoot + 'route_session\state.json';
-  If Not FileExists(F) Then Begin Result := 'state.json: not found (run tools/route/spike_state.py)'; Exit; End;
+  If Not FileExists(F) Then Begin Result := 'state.json: not found (run router_copilot/spike_state.py)'; Exit; End;
   L := TStringList.Create;
   Try
     L.LoadFromFile(F);

@@ -1,9 +1,10 @@
 """Stages 1 and 2 again, after the placement fix of Dec 18 (U13 and C18 turned 180, C21 between U13 and L1,
 Y1 turned to 0): buck SW / BST and both crystal nets, all on top, no via.
-Run: python tools/route/specs/stage12_buck_crystal.py [--dry] [--out DIR]"""
+Run: python router_copilot/specs/stage12_buck_crystal.py [--dry] [--out DIR]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 from plan import Plan
 
 p = Plan("P-102", "Buck SW / BST (AP63203 layout figure) and crystal nets CAN_OSC_1 / CAN_OSC_2, top, no via")

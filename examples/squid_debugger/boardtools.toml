@@ -1,0 +1,21 @@
+# Squid Debugger V1 as a worked example: https://github.com/bjornhbengtsson/squid-debugger
+# This file makes the bundled example run in place: the board data is in data/, and the Altium project is
+# expected in a clone of squid-debugger next to this repository. For your own board, copy
+# ../../boardtools.example.toml into the root of your board repository instead.
+# Relative paths are taken from the folder of this file (pcbdoc, smart_pdf: from project_dir).
+
+project_dir     = "../../../squid-debugger/hardware"
+pcbdoc          = "DebugBoard.PcbDoc"
+smart_pdf       = "Debugging Board V1.pdf"
+sheets          = ["DebugBoard", "DebugBoardMuxes", "DebugBoardPowerControl", "DebugBoard3V3Mux", "DebugBoard5VMux", "DebugBoardLimiters"]
+
+board_data_dir  = "data"                           # pcb_dump.txt (written by DumpV1), des_pins.json
+constraints     = "data/routing_constraints.yaml"
+parts           = "data/parts.yaml"
+session_dir     = "route_session"
+
+# everything the example scripts write goes under out/ (git-ignored), never into the squid-debugger clone
+design_dir      = "out/design"
+screenshots_dir = "out/screenshots"
+docs_img_dir    = "out/docs_img"
+sheet_picture   = "V1_sheet{n}_{name}.png"

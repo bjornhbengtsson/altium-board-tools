@@ -1,14 +1,15 @@
-"""Check the real board (tools/altium/pcb_dump.txt written by DumpV1, plus the saved PcbDoc) against the plan.
+"""Check the real board (pcb_dump.txt written by DumpV1, plus the saved PcbDoc) against the plan.
 
   1. every part is at the position, rotation and side in pcb_place.py
   2. no two parts closer than pcb_place.GAP (real outline boxes)
   3. every designator: right size, inside the board, not on a pad or hole, not on another designator, near its part
   4. the layer stack saved in the PcbDoc
-Usage: python tools/pcb_check.py     (run DumpV1 in Altium and save the board first)
+Usage: python pcb_check.py     (run DumpV1 in Altium and save the board first; paths: boardtools.toml)
 """
 import os, re, sys, math, itertools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pcb_place as pp
+import pcb_place as pp          # reads boardtools.toml (boardconfig.py)
+if not os.path.exists(pp.PCB_PATH): sys.exit('pcb_check: %s does not exist: %s' % (pp.PCB_PATH, pp.CFG.hint('pcbdoc')))
 from cfb import read_cfb, records
 mm = lambda s: float(s) * 0.0254
 C, N, PADS = {}, {}, []

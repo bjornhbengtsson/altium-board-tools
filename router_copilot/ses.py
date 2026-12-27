@@ -2,19 +2,20 @@
 
 Freerouting routes a Specctra .dsn exported from Altium (File > Export > Specctra Design) and writes a .ses file.
 This module reads the routed nets out of the .ses and writes them as route_session/proposals/P-nnn.json, the same
-format tools/route/proposal.py documents. Nothing here touches the board: a proposal becomes copper only through
+format router_copilot/proposal.py documents. Nothing here touches the board: a proposal becomes copper only through
 the HUD's Accept button, after the copilot's own checks.
 
 Coordinates: the .ses repeats the .dsn resolution, e.g. (resolution mil 10000) = 10000 units per mil, absolute
 Altium coordinates. Proposals use mils relative to the board origin (proposal.ORIGIN_MILS).
 
-    python tools/route/ses.py list  [file.ses]            one line per routed net: length, vias, layers
-    python tools/route/ses.py take  NET [NET ...]         write one proposal per net (replaces pending proposals)
-    python tools/route/ses.py run   [passes]              run Freerouting on route_session/DebugBoard.dsn (auto classes)
-    python tools/route/ses.py suggest [passes]            also route the hand-routed classes, as suggestions only
+    python router_copilot/ses.py list  [file.ses]            one line per routed net: length, vias, layers
+    python router_copilot/ses.py take  NET [NET ...]         write one proposal per net (replaces pending proposals)
+    python router_copilot/ses.py run   [passes]              run Freerouting on route_session/<board>.dsn (auto classes)
+    python router_copilot/ses.py suggest [passes]            also route the hand-routed classes, as suggestions only
 
-The Freerouting CLI is not part of the repository. `run` looks for it in the folder named by the environment
-variable FREEROUTING_CLI, else in ../route_tools/freerouting-cli-*/freerouting-cli.exe beside the repository.
+The Freerouting CLI is not part of the repository (it is GPL-3: get it from github.com/freerouting/freerouting).
+`run` looks for it in the folder named by the environment variable FREEROUTING_CLI, else by `freerouting` in
+boardtools.toml, else in ../route_tools/freerouting-cli-*/ beside the folder that holds boardtools.toml.
 """
 from __future__ import annotations
 
@@ -31,9 +32,8 @@ import copilot as cp  # noqa: E402
 import proposal  # noqa: E402
 import yaml  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-SESSION = ROOT / "route_session"
-DSN = SESSION / "DebugBoard.dsn"
+SESSION = cp.SESSION
+DSN = cp.CFG.path("dsn")              # default: session_dir/<board>.dsn
 SES = SESSION / "fr" / "out.ses"
 SUGGEST = SESSION / "fr" / "suggest.ses"        # every net except GND routed: suggestions for the hand-routed classes
 LAYERS = {"TopLayer": "Top Layer", "BottomLayer": "Bottom Layer"}      # Altium's DSN names -> dump names
@@ -307,7 +307,12 @@ def _set_via_attach(text: str, value: str) -> tuple[str, int]:
 # ---------------------------------------------------------------- running Freerouting
 def find_cli() -> Path | None:
     env = os.environ.get("FREEROUTING_CLI")
-    folders = [Path(env)] if env else sorted((ROOT.parent / "route_tools").glob("freerouting-cli-*"), reverse=True)
+    if env:
+        folders = [Path(env)]
+    elif cp.CFG.text("freerouting"):
+        folders = [cp.CFG.path("freerouting")]
+    else:
+        folders = sorted((cp.CFG.base.parent / "route_tools").glob("freerouting-cli-*"), reverse=True)
     for folder in folders:
         for name in ("freerouting-cli.exe", "freerouting-cli"):
             if (folder / name).exists():
@@ -328,7 +333,7 @@ def run_freerouting(dsn: Path = DSN, ses: Path = SES, passes: int = 20, constrai
     suggested route too (written to suggest.ses). Those proposals are marked as suggestions in the HUD."""
     cli = find_cli()
     if cli is None:
-        raise FileNotFoundError("Freerouting CLI not found (set FREEROUTING_CLI or unpack it into ../route_tools/)")
+        raise FileNotFoundError("Freerouting CLI not found: " + cp.CFG.hint("freerouting") + ", or set FREEROUTING_CLI")
     if not dsn.exists():
         raise FileNotFoundError(f"{dsn} not found: in Altium use File > Export > Specctra Design")
     constraints = yaml.safe_load(constraints_path.read_text(encoding="utf-8")) or {}

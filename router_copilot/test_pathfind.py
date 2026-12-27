@@ -1,4 +1,4 @@
-"""Unit tests for tools/route/pathfind.py (no Altium needed): a small made-up board."""
+"""Unit tests for router_copilot/pathfind.py (no Altium needed): a small made-up board."""
 import math
 import sys
 from pathlib import Path

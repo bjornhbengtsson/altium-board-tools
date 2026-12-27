@@ -1,4 +1,4 @@
-"""Unit tests for tools/route/waypoints.py (no Altium needed)."""
+"""Unit tests for router_copilot/waypoints.py (no Altium needed)."""
 import sys
 from pathlib import Path
 

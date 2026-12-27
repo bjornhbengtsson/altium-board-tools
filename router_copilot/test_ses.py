@@ -1,4 +1,4 @@
-"""Tests for tools/route/ses.py (Freerouting session -> proposals). No Freerouting run is needed."""
+"""Tests for router_copilot/ses.py (Freerouting session -> proposals). No Freerouting run is needed."""
 import json
 import sys
 from pathlib import Path

@@ -3,11 +3,12 @@
 The path finder is asked for a way from the pad to a free spot on the OTHER layer nearby; it has to place a via
 for that. Kept: the stub on the pad's own layer and that via (the via reaches the GND planes on L2 / L3).
 Dropped: what the finder drew after the via. Stub up to 3 mm, 0.25 mm wide (0.3 mm at fine-pitch pads is too wide).
-Run: python tools/route/specs/stage7b_gnd_far.py [--dry] [--id P-701] [--only U7-4,C3-2] [--max 3.0]"""
+Run: python router_copilot/specs/stage7b_gnd_far.py [--dry] [--id P-701] [--only U7-4,C3-2] [--max 3.0]"""
 import math
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 import waypoints

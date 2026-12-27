@@ -1,9 +1,10 @@
 """Stage 9c (Dec 18, third run): the 0.6 mm +3V3_USB feed into L1-2. Its last piece was taken off as a dangling stub
 by mistake in stage 9; it comes back here, ending on the 0.3 mm track inside the pad so that Altium counts it.
-Run: python tools/route/specs/stage9c_usb_feed.py [--dry]"""
+Run: python router_copilot/specs/stage9c_usb_feed.py [--dry]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

@@ -1,6 +1,6 @@
 # Routing constraints for Squid Debugger V1 (machine-readable).
 # Source of every value: design/ROUTING_RESEARCH.md (section numbers in comments).
-# Units: mm unless noted. Board coords in mils, same frame as tools/altium/pcb_dump.txt.
+# Units: mm unless noted. Board coords in mils, same frame as pcb_dump.txt.
 # Net names are exact, taken from pcb_dump.txt (2026-11-29).
 
 board:

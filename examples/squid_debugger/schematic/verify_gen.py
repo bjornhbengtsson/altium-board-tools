@@ -1,13 +1,15 @@
 """Check generated power sheets: every pin of every part on exactly its spec net (gen_sheet2.blocks)."""
 import sys, io, contextlib, os
-sys.path.insert(0, os.path.dirname(__file__))
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hardware')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
 argv = sys.argv; sys.argv = ['x', os.devnull, os.devnull, os.devnull, os.devnull, os.devnull]
 with contextlib.redirect_stdout(io.StringIO()):
     import gen_sheet2 as G
 sys.argv = argv
 from schnet import extract
-files = sys.argv[1:] or [os.path.join(D, f) for f in ('DebugBoardMuxes.SchDoc', 'DebugBoardPowerControl.SchDoc', 'DebugBoard3V3Mux.SchDoc', 'DebugBoard5VMux.SchDoc', 'DebugBoardLimiters.SchDoc')]
+try: files = sys.argv[1:] or [str(boardconfig.load().need('project_dir') / f) for f in G.SHEET_FILES]
+except boardconfig.ConfigError as e: sys.exit('verify_gen: %s' % e)
 expect = {des: (cm, pm) for _, parts in G.blocks for _, des, cm, pm in parts}
 seen, bad = [], 0
 for f in files:

@@ -1,4 +1,4 @@
-"""Unit tests for tools/route/copilot.py (no Altium needed).  Run:  python -m pytest tools/route -q"""
+"""Unit tests for router_copilot/copilot.py (no Altium needed).  Run:  python -m pytest   (from the repository root)"""
 import datetime as dt
 import json
 import sys

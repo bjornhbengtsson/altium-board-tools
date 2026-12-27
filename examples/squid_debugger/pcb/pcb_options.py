@@ -1,6 +1,8 @@
-"""Block-level sketches of the three V1 layout options -> design/V1_layout_options.svg (+ .png if PyMuPDF is installed)."""
-import os
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); S = 4.2
+"""Block-level sketches of the three V1 layout options -> <design_dir>/V1_layout_options.svg (+ .png if PyMuPDF is installed)."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
+S = 4.2
 COL = {'pico': '#f6c9c9', 'pwr': '#cfe3f7', 'jack': '#f3d9a4', 'can': '#d5efd0', 'conn': '#e2d6f3', 'misc': '#e8e8e8'}
 # option: (title, width, height, [(label, kind, x0, y0, x1, y1)], [circle jacks (label, x, y)], note)
 A = ('A  V0 classic, two-sided  (61 x 100)', 61, 100, [
@@ -43,7 +45,7 @@ def draw(opt, ox):
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{(61+61+96)*S+80}" height="{100*S+62}" font-family="Arial">',
        '<rect width="100%" height="100%" fill="#fff"/>']
 out += draw(A, 16) + draw(B, 61 * S + 40) + draw(C, 122 * S + 64) + ['</svg>']
-p = os.path.join(ROOT, 'design', 'V1_layout_options.svg'); open(p, 'w').write('\n'.join(out))
+p = str(boardconfig.load().path('design_dir') / 'V1_layout_options.svg'); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w').write('\n'.join(out))
 try:
     import pymupdf; pymupdf.open(p)[0].get_pixmap(dpi=120).save(p[:-3] + 'png')
 except ImportError: pass

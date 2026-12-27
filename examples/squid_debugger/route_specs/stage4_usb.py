@@ -1,11 +1,12 @@
 """Stage 4 of design/ROUTING_RUN_PLAN.md: USB power (+VBUS, +VBUS_PROT, +3V3_USB) at 0.6 mm.
-Run: python tools/route/specs/stage4_usb.py [--dry] [--out DIR]
+Run: python router_copilot/specs/stage4_usb.py [--dry] [--out DIR]
 
 The buck SW / BST nets are still open (stage 1). Their fallback route (specs/stage1_buck_fallback.json) is loaded as
 an obstacle here, so the copper of this stage leaves that corridor free."""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

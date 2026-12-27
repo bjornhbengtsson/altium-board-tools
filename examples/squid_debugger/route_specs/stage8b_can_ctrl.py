@@ -10,10 +10,11 @@ ST_3V3  U3 pin 9 is the corner pin of the upper row. Its only way out is north b
         above R22-1 / C30. Two things stood there and were taken off the board first (RunRemoveTracks):
         the +3V3_PSU tap to R20-1 (via 475,2020) and the +3V3_AUX link to R17-2 (via 269,2005). ST_3V3 is drawn
         by hand, then both are routed again round it.
-Run: python tools/route/specs/stage8b_can_ctrl.py [--dry] [--out DIR]"""
+Run: python router_copilot/specs/stage8b_can_ctrl.py [--dry] [--out DIR]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 import ses

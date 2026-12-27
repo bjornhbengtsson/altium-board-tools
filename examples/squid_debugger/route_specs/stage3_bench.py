@@ -1,7 +1,8 @@
-"""Stage 3 of design/ROUTING_RUN_PLAN.md: bench power (12 nets). Run: python tools/route/specs/stage3_bench.py [--dry]"""
+"""Stage 3 of design/ROUTING_RUN_PLAN.md: bench power (12 nets). Run: python router_copilot/specs/stage3_bench.py [--dry]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

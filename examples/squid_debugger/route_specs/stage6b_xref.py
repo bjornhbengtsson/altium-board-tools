@@ -3,10 +3,11 @@
 Pin 3 (XREF) of U3 and U5 is the corner pin of the lower row, next to the IN2 power pin. The finder had taken the
 ground south of pin 3 for the OV2 via of pin 4, so XREF could not leave U3. Here the two pins are broken out by
 hand, side by side, and the finder does the rest. OV2_3V3 must be off the board first (remove.py --nets OV2_3V3).
-Run: python tools/route/specs/stage6b_xref.py [--dry] [--out DIR]"""
+Run: python router_copilot/specs/stage6b_xref.py [--dry] [--out DIR]"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import boardconfig  # noqa: E402,F401  (repository root; puts router_copilot on sys.path)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
 from plan import Plan

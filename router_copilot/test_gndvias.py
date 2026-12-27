@@ -1,4 +1,4 @@
-"""Tests for tools/route/gndvias.py: ground vias planned beside surface-mount GND pads."""
+"""Tests for router_copilot/gndvias.py: ground vias planned beside surface-mount GND pads."""
 import math
 import sys
 from pathlib import Path

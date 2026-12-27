@@ -1,10 +1,10 @@
 """Draft parts list (BOM) for Squid Debugger V1.
 
-    python tools/bom.py            -> writes design/V1_BOM.csv for 2 built boards
-    python tools/bom.py --boards 5
+    python bom.py                  -> writes <design_dir>/V1_BOM.csv for 2 built boards
+    python bom.py --boards 5
 
 The designators, quantities, values and footprints come from the board dump
-(tools/altium/pcb_dump.txt, written by DumpV1). The part numbers come from the
+(pcb_dump of boardtools.toml, written by DumpV1). The part numbers come from the
 table below. The script fails if the table and the board disagree: a part on the
 board with no line, a line naming a part that is not on the board, or a value
 that differs from the one the line expects.
@@ -22,10 +22,15 @@ import csv
 import math
 import os
 import re
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DUMP = os.path.join(ROOT, "tools", "altium", "pcb_dump.txt")
-OUT = os.path.join(ROOT, "design", "V1_BOM.csv")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+import boardconfig  # noqa: E402
+
+CFG = boardconfig.load()
+ROOT = str(CFG.base)
+DUMP = str(CFG.path("pcb_dump"))
+OUT = str(CFG.path("design_dir") / "V1_BOM.csv")
 
 YAGEO = "by Yageo RC0805FR-07 naming rule; confirm on the order page"
 
@@ -233,6 +238,7 @@ def main():
     if problems:
         raise SystemExit("Parts list does not match the board:\n  " + "\n  ".join(problems))
 
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["Line", "Status", "Designators", "Qty per board", "Description", "Manufacturer",

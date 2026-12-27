@@ -1,4 +1,4 @@
-"""Squid Debugger V1 power-path math. Run: python tools/calc_v1.py  (prints markdown tables)
+"""Squid Debugger V1 power-path math. Run: python calc_v1.py  (prints markdown tables)
 
 Architecture: one TPS2121 per rail = source select + current limit + reverse block + on/off switch.
   3V3: IN1 +3V3_PSU, IN2 +3V3_USB      5V: IN1 +5V_PSU, IN2 +VBUS_PROT

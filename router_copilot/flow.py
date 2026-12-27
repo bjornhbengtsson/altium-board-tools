@@ -13,9 +13,9 @@ Modes (section 2):
 
 State lives in route_session/flow.json: {"mode", "paused", "skip": [nets rejected while in assist/auto]}.
 Command line (appends to commands.jsonl, so copilot.py does the change; it must be running):
-    python tools/route/flow.py release NET|CLASS ...      e.g. release DEBUG SIGNAL MONITOR
-    python tools/route/flow.py lock    NET|CLASS ...
-    python tools/route/flow.py mode    manual|assist|auto
+    python router_copilot/flow.py release NET|CLASS ...      e.g. release DEBUG SIGNAL MONITOR
+    python router_copilot/flow.py lock    NET|CLASS ...
+    python router_copilot/flow.py mode    manual|assist|auto
 """
 from __future__ import annotations
 

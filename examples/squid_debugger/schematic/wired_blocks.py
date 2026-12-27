@@ -1,7 +1,7 @@
 """Hand-laid ('wired') layouts for every power block. Imported by gen_sheet2.py, which supplies
 T (part templates), SPEC (designator -> (template, comment, pin->net)) and blocks (title -> parts).
 
-Coordinates are 10-mil units relative to each block's origin; tools/wired.py renders them.
+Coordinates are 10-mil units relative to each block's origin; schematic_gen/wired.py renders them.
 Style: rails are power-port symbols, sheet-crossing signals are ports, parts hang off the wires,
 no wire crossings, junction dots where three or more connections meet.
 """

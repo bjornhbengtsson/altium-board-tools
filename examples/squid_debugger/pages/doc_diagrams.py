@@ -1,11 +1,13 @@
-"""Draw the docs' block diagrams as plain SVG files (docs/img/*.svg).
+"""Draw the docs' block diagrams as plain SVG files (docs_img_dir of boardtools.toml, default docs/img).
 
 The GitHub mobile app shows Mermaid blocks as raw code, so each Mermaid diagram in the docs has an SVG twin made here.
 The Mermaid source stays in the doc (inside a collapsed <details>) as the editable description; when you change one,
-change the matching diagram below and re-run:   python tools/doc_diagrams.py
+change the matching diagram below and re-run:   python doc_diagrams.py
 """
-import os
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'img')
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
+OUT = str(boardconfig.load().path('docs_img_dir'))
 FILL = {'a': '#e8f0fe', 'p': '#fdf1d6', 'g': '#e6f4ea', 'x': '#f3e8fd', 'n': '#f1f3f4'}
 
 class Diagram:

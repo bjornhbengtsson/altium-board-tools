@@ -1,6 +1,6 @@
 """Bridge dump reader (design/ROUTING_HITL.md, build step 2): board_dump.json -> copper, hand edits, checks.
 
-board_dump.json is written by BridgeDump in tools/altium/copilot_hud.pas (read-only on the board).
+board_dump.json is written by BridgeDump in router_copilot/altium/copilot_hud.pas (read-only on the board).
 Coordinates are mils in the pcb_dump.txt frame; widths in mils. Shape of the file:
 
     {"schema": 1, "seq": 12, "time": "...", "board": "C:\\...\\DebugBoard.PcbDoc",

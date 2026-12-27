@@ -3,7 +3,7 @@
 For the unattended run: a way to SEE pads, nets, existing copper and a candidate route without Altium.
 Same frame as board_dump.json (mils, X right, Y up; the bottom side is NOT mirrored).
 
-    python tools/route/render.py X1 Y1 X2 Y2 OUT.png [--side top|bottom|both] [--scale 4] [--prop P-101 ...]
+    python router_copilot/render.py X1 Y1 X2 Y2 OUT.png [--side top|bottom|both] [--scale 4] [--prop P-101 ...]
                                                      [--spec SPEC.json ...] [--nets] [--grid 50]
 
 Colours: Top pads red, Bottom pads blue, through-hole gold; copper on the board in the darker tone of its layer;

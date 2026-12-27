@@ -22,7 +22,7 @@ Every segment is horizontal, vertical or 45 degrees; any other step is bent into
 Arcs are never produced. The result is an ordinary proposal (proposal.py): the copilot reviews it, the HUD shows
 its ghost and Accept turns it into copper.
 
-    python tools/route/waypoints.py build SPEC.json [--dry]     write proposals/<id>.json and print the checks
+    python router_copilot/waypoints.py build SPEC.json [--dry]     write proposals/<id>.json and print the checks
 """
 from __future__ import annotations
 

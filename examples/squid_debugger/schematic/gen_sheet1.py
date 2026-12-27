@@ -1,16 +1,20 @@
 """Generate sheet 1 (DebugBoard.SchDoc) in the wired style used by sheets 2-5.
 
-Source of truth for parts, values and connectivity: tools/templates/sheet1_source.SchDoc (sheet 1 as captured by
+Source of truth for parts, values and connectivity: templates/sheet1_source.SchDoc (sheet 1 as captured by
 hand before this redraw). Every placed part is reused as its own template, so symbols, footprints, parameters and
 designators are unchanged. Only the drawing changes (wires instead of per-pin labels) plus:
   - the Pico-side nodes of the six series resistors get names (PICO_SWCLK ...), because the resistors now sit
     next to the connector they protect instead of at the Pico pins;
   - unused pins get No-ERC markers.
 
-Usage: python tools/gen_sheet1.py hardware/DebugBoard.SchDoc     (then python tools/verify_sheet1.py)
+Usage: python gen_sheet1.py [out.SchDoc] | sizes     (then python verify_sheet1.py)
+Without an argument the sheet is written to <project_dir>/DebugBoard.SchDoc (project_dir from boardtools.toml);
+`sizes` only prints the size of each block.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+import boardconfig
 from schgen import *
 from schnet import extract
 from wired import Block, CH
@@ -210,7 +214,7 @@ BLOCKS = {'Raspberry Pi Pico': pico, 'VBUS Current Limit': vbus_limit, 'USB 5V t
           'Squid Standard Debug Port': debug_port, '2.54mm Header Breakout': headers, 'UART LEDs and Headers': uart,
           'CAN Transceiver': can_xcvr, 'CAN Controller': can_ctrl, 'Banana Jacks': banana, 'Mounting Holes': holes}
 
-if __name__ == '__main__' and len(sys.argv) == 1:
+if __name__ == '__main__' and sys.argv[1:] == ['sizes']:
     for t, f in BLOCKS.items():
         x0, y0, x1, y1 = f().bbox(); print(f'{t:32s} w={x1 - x0:5.0f} h={y1 - y0:5.0f}  ({x0:.0f},{y0:.0f})..({x1:.0f},{y1:.0f})')
 
@@ -294,5 +298,6 @@ def build(path):
     write_cfb(path, {'FileHeader': stream_from(out), 'Storage': fs['Storage'], 'Additional': fs['Additional']})
     print(os.path.basename(path), 'parts', len(placed), 'records', len(out))
 
-if __name__ == '__main__' and len(sys.argv) > 1:
-    build(sys.argv[1])
+if __name__ == '__main__' and sys.argv[1:] != ['sizes']:
+    try: build(sys.argv[1] if len(sys.argv) > 1 else str(boardconfig.load().need('project_dir') / 'DebugBoard.SchDoc'))
+    except boardconfig.ConfigError as e: sys.exit('gen_sheet1: %s' % e)

@@ -1,7 +1,7 @@
 """Step 0 spike helper: rewrite route_session/state.json once a second (atomic: .tmp then rename).
 
-Run from anywhere:  python tools/route/spike_state.py [seconds]
-The Altium spike form (tools/altium/copilot_spike.pas) should show the heartbeat counting up.
+Run from anywhere:  python router_copilot/spike_state.py [seconds]
+The Altium spike form (router_copilot/altium/copilot_spike.pas) should show the heartbeat counting up.
 Prints how often the rename had to be retried because the HUD had the file open (Windows).
 """
 import json
@@ -10,8 +10,10 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SESSION = ROOT / "route_session"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import boardconfig  # noqa: E402
+
+SESSION = boardconfig.load().path("session_dir")
 
 
 def write_atomic(path: Path, data: dict, retries: int = 20) -> int:
