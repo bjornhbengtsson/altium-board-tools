@@ -180,4 +180,4 @@ refer to documents in the squid-debugger repository.
 
 ## License
 
-No license has been chosen for this repository yet.
+MIT, see [`LICENSE`](LICENSE). Freerouting is a separate GPL-3 program: it is run as an external tool and is not included here.
